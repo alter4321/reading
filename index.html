@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ++ Claude 25.11.2026 Добавлено: CSP — скрипты только свой (по хешу) и sql.js с точного адреса, сетевые запросы только к Dropbox API и файлу wasm. Даже внедрённый скрипт не сможет отправить ключи на чужой сервер.
      ВАЖНО: при любой правке текста <script> ниже хеш sha256 нужно пересчитать (см. README.md), иначе страница не запустится. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xJs2J2bFqMK88wpAnZMHJTFFnNmQ66DQOKnVZG1BI/A=' https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js 'wasm-unsafe-eval'; connect-src https://api.dropboxapi.com https://content.dropboxapi.com https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.wasm; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fJRmeVn5QKmzUwxkDygVehvG27He4LDqb4WmrxJYzNI=' https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js 'wasm-unsafe-eval'; connect-src https://api.dropboxapi.com https://content.dropboxapi.com https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.wasm; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- -- Claude 25.11.2026 -->
 <!-- ++ Claude 25.11.2026 Добавлено: иконка «Стопка» для экрана «Домой» и вкладки браузера; в CSP выше к img-src добавлено 'self', чтобы иконка грузилась со своего сайта -->
@@ -197,7 +197,11 @@ a{color:var(--b);font-weight:500}
 .ig .num{font:800 26px/1.1 Unbounded,sans-serif;margin-top:2px}
 .ig .num em{font-style:normal;color:var(--b)}
 .ig .sub{font-size:14px;color:var(--mute);margin-top:2px}
-.scene{display:flex;align-items:flex-end;justify-content:center;margin-top:14px}
+/* ++ Claude 01.12.2026 Изменено: фигуры выровнены по верху — у всех .obj одна высота, значит пол на одной линии;
+   по низу пол съезжал, когда подпись одного предмета переносилась на лишнюю строку («игральный кубик»)
+.scene{display:flex;align-items:flex-end;justify-content:center;margin-top:14px} */
+.scene{display:flex;align-items:flex-start;justify-content:center;margin-top:14px}
+/* -- Claude 01.12.2026 */
 .scene figure{margin:0;display:flex;flex-direction:column;align-items:stretch}
 .scene .obj{height:190px;display:flex;align-items:flex-end;justify-content:center;padding:0 10px;border-bottom:2px solid var(--ink)}
 .scene svg,.scene img{display:block}
@@ -229,6 +233,125 @@ a{color:var(--b);font-weight:500}
 [hidden]{display:none!important}
 </style>
 <!-- -- Claude 25.11.2026 -->
+<!-- ++ Claude 01.12.2026 Добавлено: дизайн 2.0 «Стикерпак» (вариант A + белые плитки с цветной шапкой). Лежит поверх стилей 1.0 и перекрывает их;
+     чтобы вернуть 1.0, достаточно убрать этот блок и шрифт Nunito. Источник — design2/sticker.css, a.css, a-cap.css. -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ++ Claude 01.12.2026 Добавлено (превью 2.0): общая «стикерность» для всех вариантов — стопка, полка, сцена.
+   Цвета задаёт вариант: --sl контур, --sw белая обводка, --ssh тень, --pg торец страниц, --k0…--k5 книги, --kt текст на книгах. */
+:root[data-theme=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+body::after{display:none}
+/* шрифты варианта: --hf заголовки и крупные числа, --bf основной текст */
+body,.pb,.sp span,.rec .t,.meta{font-family:var(--bf)}
+h1,h2,.tile .big,.book b,.ig .num,.rec .v,.donedet summary,.dbook b{font-family:var(--hf)}
+.tile .big,.ig .num,.rec .v{font-weight:var(--hw,800)}
+h2,.donedet summary{font-weight:var(--hw,800)}
+
+/* --- большая стопка: книги вплотную, общая белая обводка, жёсткая тень --- */
+.pile{gap:0;padding:12px 0 10px;border-bottom:0;
+  filter:drop-shadow(3px 0 0 var(--sw)) drop-shadow(-3px 0 0 var(--sw)) drop-shadow(0 3px 0 var(--sw)) drop-shadow(0 -3px 0 var(--sw)) drop-shadow(0 3px 0 var(--ssh))}
+.pile+.tip{border-top:3px solid var(--ink);padding-top:8px;border-radius:2px}
+.pb{position:relative;height:calc(var(--t) + 4px);border:2px solid var(--sl);border-radius:6px;padding:0 30px 0 13px;color:var(--kt)!important;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.3),inset 0 -3px 0 rgba(0,0,0,.08);transition:transform .15s}
+.pb+.pb{margin-top:-2px}
+.pb::before{content:'';position:absolute;left:5px;top:3px;bottom:3px;width:3px;border-radius:2px;background:rgba(0,0,0,.13)}
+.pb::after{content:'';position:absolute;right:6px;top:22%;bottom:22%;width:14px;border-radius:2px;border:1.5px solid var(--sl);
+  background:var(--pg) repeating-linear-gradient(180deg,transparent 0 3px,color-mix(in srgb,var(--sl) 22%,transparent) 3px 4px)}
+.pb.c0{background:var(--k0)}.pb.c1{background:var(--k1)}.pb.c2{background:var(--k2)}.pb.c3{background:var(--k3)}
+.pile .pb:nth-child(6n+5){background:var(--k4)}.pile .pb:nth-child(6n){background:var(--k5)}
+.pb.sel{outline:0;transform:translateX(var(--x)) translateY(-4px) rotate(var(--r))}
+.pb.sel span{text-decoration:underline;text-underline-offset:3px}
+
+/* --- полка «Читаю сейчас»: корешки-стикеры на полке --- */
+.shelf{border-bottom:0;padding-bottom:0;
+  filter:drop-shadow(3px 0 0 var(--sw)) drop-shadow(-3px 0 0 var(--sw)) drop-shadow(0 -3px 0 var(--sw)) drop-shadow(0 3px 0 var(--ssh))}
+.shelf+.tip,.pile+.tip{margin-top:0}
+.shelf+.tip{border-top:3px solid var(--ink);padding-top:8px}
+.sp{border:2px solid var(--sl);border-bottom:0;border-radius:7px 7px 0 0;color:var(--kt)!important;box-shadow:inset -4px 0 0 rgba(0,0,0,.1),inset 3px 0 0 rgba(255,255,255,.3)}
+.sp+.sp{margin-left:-2px}
+.sp.c0{background:var(--k0)}.sp.c1{background:var(--k3)}.sp.c2{background:var(--k2)}.sp.c3{background:var(--k1)}
+.shelf .sp:nth-child(5){background:var(--k4)}.shelf .sp:nth-child(6){background:var(--k5)}
+.sp em,.sp.c1 em{background:var(--k4);border:1.5px solid var(--sl);border-top:0;width:9px}
+.sp.c3 em,.shelf .sp:nth-child(5) em{background:var(--k2)}
+.sp.sel{outline:0;transform:translateY(-5px)}
+
+/* --- сцена с предметами --- */
+.scene .obj{border-bottom-width:3px}
+/* в тёмной теме стикеры приглушаются: белая обводка картинок иначе «светится» на тёмном фоне */
+.scene img{filter:var(--imgf,none)}
+/* -- Claude 01.12.2026 */
+
+/* ++ Claude 01.12.2026 Добавлено (превью 2.0): A. Стикерпак */
+:root{--hf:Nunito,sans-serif;--bf:Nunito,sans-serif;--hw:900;
+  --paper:#fbf5ea;--card:#ffffff;--ink:#2e2a52;--mute:#6f6a8f;--line:#e7e1d4;
+  --b:#4f9a2e;--p:#b9a3d9;--onb:#2e2a52;--onp:#2e2a52;
+  --sl:#40396e;--sw:#ffffff;--ssh:rgba(46,42,82,.28);--pg:#ffffff;--kt:#2e2a52;--imgf:none;
+  --k0:#96c362;--k1:#b9a3d9;--k2:#ffb789;--k3:#8ec5f2;--k4:#f4a6c0;--k5:#ffd66b;
+  --h0:#efe9dc;--h1:#d3e8bd;--h2:#a9d17f;--h3:#79b450;--h4:#4f9a2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#1c1a2c;--card:#26243c;--ink:#ecebf7;--mute:#a29ec2;--line:#36334f;
+  --b:#9fcc77;--p:#a493c9;--onb:#16142a;--onp:#16142a;
+  --sl:#14122a;--sw:#3a3758;--ssh:rgba(0,0,0,.5);--pg:#d8d5e6;--kt:#16142a;--imgf:brightness(.8) saturate(.8);
+  --k0:#7fa65a;--k1:#9886bd;--k2:#d39a76;--k3:#6f9fc8;--k4:#c78aa2;--k5:#ccad58;
+  --h0:#2e2b47;--h1:#3d5233;--h2:#56773f;--h3:#7aa257;--h4:#a6d17c}}
+:root[data-theme=dark]{--paper:#1c1a2c;--card:#26243c;--ink:#ecebf7;--mute:#a29ec2;--line:#36334f;
+  --b:#9fcc77;--p:#a493c9;--onb:#16142a;--onp:#16142a;
+  --sl:#14122a;--sw:#3a3758;--ssh:rgba(0,0,0,.5);--pg:#d8d5e6;--kt:#16142a;--imgf:brightness(.8) saturate(.8);
+  --k0:#7fa65a;--k1:#9886bd;--k2:#d39a76;--k3:#6f9fc8;--k4:#c78aa2;--k5:#ccad58;
+  --h0:#2e2b47;--h1:#3d5233;--h2:#56773f;--h3:#7aa257;--h4:#a6d17c}
+body{background:var(--paper);font-weight:500}
+h1{font-size:44px;font-weight:900;color:var(--sl);-webkit-text-stroke:9px var(--sw);paint-order:stroke fill;filter:drop-shadow(0 3px 0 var(--ssh));text-shadow:none;letter-spacing:-.5px}
+:root[data-theme=dark] h1{color:var(--k5)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:var(--k5)}}
+h2{font-size:20px;letter-spacing:-.2px}
+.card{background:var(--card);border:2px solid var(--sl);border-radius:24px;padding:18px;margin-top:26px;box-shadow:0 0 0 4px var(--sw),0 7px 0 4px var(--ssh)}
+.tiles{gap:14px}
+.tile{border:2px solid var(--sl);border-radius:18px;box-shadow:0 0 0 3px var(--sw),0 5px 0 3px var(--ssh);color:var(--kt)!important}
+.tile:nth-child(1){background:var(--k5)}.tile:nth-child(2){background:var(--k0)}.tile:nth-child(3){background:var(--k4)}.tile:nth-child(4){background:var(--k3)}
+.tile .big{font-size:clamp(24px,6.6vw,28px)}
+.bars div{background:var(--k0);border:2px solid var(--sl);border-bottom:0;border-radius:6px 6px 0 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.bars div.z{background:var(--line);border-color:transparent;box-shadow:none}
+.bars div.sel{background:var(--k4)}
+#hours div{background:var(--k3)}
+.heat i{border:1.5px solid color-mix(in srgb,var(--sl) 35%,transparent)}
+.book{border-top:2px dashed var(--line)}
+.prog{height:14px;border:2px solid var(--sl);background:var(--card);border-radius:8px}
+.prog span{background:var(--k0);border-radius:0}
+.rec{border:2px solid var(--sl);border-radius:16px;box-shadow:0 4px 0 var(--ssh)}
+.rec:nth-child(1){background:var(--k1)}.rec:nth-child(2){background:var(--k5)}.rec:nth-child(3){background:var(--k3)}.rec:nth-child(4){background:var(--k2)}
+.rec .t{color:var(--kt);opacity:.8}.rec .v{color:var(--kt)}
+.ig{border-top:2px dashed var(--line)}
+.donedet{border-top:0;padding-top:0}
+.donedet summary i{background:var(--k1);color:var(--kt);border:2px solid var(--sl)}
+button,.btn{border:2px solid var(--sl);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--ssh);font-weight:700}
+/* ++ Claude 01.12.2026 Добавлено: все кнопки одной высоты — ряд не растягивает их, а «Открыть файл вручную» (это <label>) выглядит как кнопка;
+   у главных кнопок контур тёмный, как у остальных стикеров, а не зелёный из 1.0 */
+.row{align-items:center}
+button,.btn{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;font-size:15px;line-height:1.1;white-space:nowrap}
+button.pri{background:var(--k0);border-color:var(--sl);color:var(--kt)}
+/* -- Claude 01.12.2026 */
+/* -- Claude 01.12.2026 */
+
+/* ++ Claude 01.12.2026 Добавлено (превью 2.0): A + плитки «белые с цветной шапкой». Подключается поверх a.css (см. "base" в variants.json).
+   Плитка белая, цвет — полоса-ярлык сверху, число — тёмный оттенок того же цвета. */
+:root{--d0:#3f7a1f;--d3:#2f6ea8;--d4:#b8456f;--d5:#a87a00}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--d0:#a6d17c;--d3:#8fc0ea;--d4:#e7a3bd;--d5:#e6c66a}}
+:root[data-theme=dark]{--d0:#a6d17c;--d3:#8fc0ea;--d4:#e7a3bd;--d5:#e6c66a}
+/* Claude 01.12.2026 Изменено: шапка — фон самой плитки, а не слой ::before поверх: слой перекрывал контур в скруглённых углах («края поплыли»).
+   Было:
+.tile{position:relative;background:var(--card)!important;color:var(--ink)!important;padding-top:20px}
+.tile::before{content:'';position:absolute;left:0;right:0;top:0;height:9px;border-bottom:2px solid var(--sl);border-radius:16px 16px 0 0}
+.tile:nth-child(1)::before{background:var(--k5)}.tile:nth-child(2)::before{background:var(--k0)}
+.tile:nth-child(3)::before{background:var(--k4)}.tile:nth-child(4)::before{background:var(--k3)} */
+.tile{--cap:var(--k5);color:var(--ink)!important;padding-top:20px;
+  background:linear-gradient(var(--cap) 0 9px,var(--sl) 9px 11px,var(--card) 11px)!important}
+.tile:nth-child(1){--cap:var(--k5)}.tile:nth-child(2){--cap:var(--k0)}.tile:nth-child(3){--cap:var(--k4)}.tile:nth-child(4){--cap:var(--k3)}
+.tile:nth-child(1) .big{color:var(--d5)}.tile:nth-child(2) .big{color:var(--d0)}
+.tile:nth-child(3) .big{color:var(--d4)}.tile:nth-child(4) .big{color:var(--d3)}
+.tile .l,.tile .s{color:var(--mute);opacity:1}
+/* -- Claude 01.12.2026 */
+
+</style>
+<!-- -- Claude 01.12.2026 -->
 </head>
 <body>
 <main>
@@ -514,33 +637,83 @@ function analyze(books, ps, dayStart, now) {
 
 //++ Claude 01.12.2026 Добавлено: «высота стопки» и «рекорды года» под стопкой прочитанных.
 // Высота — как если бы книги были бумажными: ~0,06 мм на страницу + 3 мм обложка (книга без объёма — как 300 страниц).
-// Предметы — иконки Icons8 3D Fluency (папка obj/, поля обрезаны, предмет во всю высоту картинки).
+//++ Claude 01.12.2026 Изменено (дизайн 2.0): иконки Icons8 Stickers из папки obj2/ вместо 3D Fluency из obj/; в лесенке
+// капкейк → кубик Рубика, плюшевый мишка → ананас, пианино → мотороллер, кенгуру и автомат с едой. Пропорции — у новых картинок.
+//// Предметы — иконки Icons8 3D Fluency (папка obj/, поля обрезаны, предмет во всю высоту картинки).
+//// ширина/высота обрезанных картинок — чтобы заранее знать, сколько места займёт предмет
+//const OBJ_AR = { dice: 1.24, battery: .55, cupcake: .68, apple: .96, cup: 1.47, 'soda-can': .53, smartphone: .5, pencil: 1, 'milk-bottle': .49, 'soccer-ball': 1,
+//  'teddy-bear': 1.05, cat: .81, globe: 1, 'desk-lamp': .97, 'potted-plant': .79, dog: .98, 'washing-machine': .89, chair: .58, guitar: 1.01, bicycle: 1.42,
+//  piano: 1.35, fridge: .71, door: .65, 'christmas-tree': .8 };
+//const OBJ = [
+//  ['игральный кубик', 'игрального кубика', 1.6, 'dice'], ['батарейка', 'батарейки', 5, 'battery'], ['капкейк', 'капкейка', 7, 'cupcake'],
+//  ['яблоко', 'яблока', 8, 'apple'], ['чашка', 'чашки', 9, 'cup'], ['банка газировки', 'банки газировки', 12, 'soda-can'],
+//  ['смартфон', 'смартфона', 15, 'smartphone'], ['карандаш', 'карандаша', 18, 'pencil'], ['бутылка молока', 'бутылки молока', 20, 'milk-bottle'],
+//  ['футбольный мяч', 'футбольного мяча', 22, 'soccer-ball'], ['плюшевый мишка', 'плюшевого мишки', 25, 'teddy-bear'], ['кошка', 'кошки', 30, 'cat'],
+//  ['глобус', 'глобуса', 40, 'globe'], ['настольная лампа', 'настольной лампы', 45, 'desk-lamp'], ['цветок в горшке', 'цветка в горшке', 55, 'potted-plant'],
+//  ['собака', 'собаки', 60, 'dog'], ['стиральная машина', 'стиральной машины', 85, 'washing-machine'], ['стул', 'стула', 90, 'chair'],
+//  ['гитара', 'гитары', 100, 'guitar'], ['велосипед', 'велосипеда', 105, 'bicycle'], ['пианино', 'пианино', 125, 'piano'],
+//  ['холодильник', 'холодильника', 185, 'fridge'], ['дверь', 'двери', 205, 'door'], ['ёлка', 'ёлки', 250, 'christmas-tree']
+//].map(([n, gen, h, k]) => ({ n, gen, h, src: 'obj/' + k + '.png', ar: OBJ_AR[k] || 1 }));
+// Предметы — иконки Icons8 Stickers (папка obj2/, поля обрезаны, предмет вместе с белой обводкой во всю высоту картинки).
 // ширина/высота обрезанных картинок — чтобы заранее знать, сколько места займёт предмет
-const OBJ_AR = { dice: 1.24, battery: .55, cupcake: .68, apple: .96, cup: 1.47, 'soda-can': .53, smartphone: .5, pencil: 1, 'milk-bottle': .49, 'soccer-ball': 1,
-  'teddy-bear': 1.05, cat: .81, globe: 1, 'desk-lamp': .97, 'potted-plant': .79, dog: .98, 'washing-machine': .89, chair: .58, guitar: 1.01, bicycle: 1.42,
-  piano: 1.35, fridge: .71, door: .65, 'christmas-tree': .8 };
+const OBJ_AR = { dice: .914, battery: .665, 'rubiks-cube': 1, apple: .981, cup: .882, 'soda-can': .473, smartphone: .657, pencil: 1, 'milk-bottle': .616,
+  'soccer-ball': 1, pineapple: 1, cat: 1.148, globe: 1, 'desk-lamp': 1.057, 'potted-plant': .994, dog: 1.143, 'washing-machine': .932, chair: .632,
+  guitar: .995, bicycle: 1.333, scooter: 1.111, kangaroo: .995, 'vending-machine': .831, fridge: .698, door: .867, 'christmas-tree': .854 };
 const OBJ = [
-  ['игральный кубик', 'игрального кубика', 1.6, 'dice'], ['батарейка', 'батарейки', 5, 'battery'], ['капкейк', 'капкейка', 7, 'cupcake'],
+  ['игральный кубик', 'игрального кубика', 1.6, 'dice'], ['батарейка', 'батарейки', 5, 'battery'], ['кубик Рубика', 'кубика Рубика', 5.7, 'rubiks-cube'],
   ['яблоко', 'яблока', 8, 'apple'], ['чашка', 'чашки', 9, 'cup'], ['банка газировки', 'банки газировки', 12, 'soda-can'],
   ['смартфон', 'смартфона', 15, 'smartphone'], ['карандаш', 'карандаша', 18, 'pencil'], ['бутылка молока', 'бутылки молока', 20, 'milk-bottle'],
-  ['футбольный мяч', 'футбольного мяча', 22, 'soccer-ball'], ['плюшевый мишка', 'плюшевого мишки', 25, 'teddy-bear'], ['кошка', 'кошки', 30, 'cat'],
+  ['футбольный мяч', 'футбольного мяча', 22, 'soccer-ball'], ['ананас', 'ананаса', 25, 'pineapple'], ['кошка', 'кошки', 30, 'cat'],
   ['глобус', 'глобуса', 40, 'globe'], ['настольная лампа', 'настольной лампы', 45, 'desk-lamp'], ['цветок в горшке', 'цветка в горшке', 55, 'potted-plant'],
   ['собака', 'собаки', 60, 'dog'], ['стиральная машина', 'стиральной машины', 85, 'washing-machine'], ['стул', 'стула', 90, 'chair'],
-  ['гитара', 'гитары', 100, 'guitar'], ['велосипед', 'велосипеда', 105, 'bicycle'], ['пианино', 'пианино', 125, 'piano'],
+  ['гитара', 'гитары', 100, 'guitar'], ['велосипед', 'велосипеда', 105, 'bicycle'], ['мотороллер', 'мотороллера', 115, 'scooter'],
+  ['кенгуру', 'кенгуру', 150, 'kangaroo'], ['автомат с едой', 'автомата с едой', 180, 'vending-machine'],
   ['холодильник', 'холодильника', 185, 'fridge'], ['дверь', 'двери', 205, 'door'], ['ёлка', 'ёлки', 250, 'christmas-tree']
-].map(([n, gen, h, k]) => ({ n, gen, h, src: 'obj/' + k + '.png', ar: OBJ_AR[k] || 1 }));
+].map(([n, gen, h, k]) => ({ n, gen, h, src: 'obj2/' + k + '.png', ar: OBJ_AR[k] || 1 }));
+//-- Claude 01.12.2026
 const bookCm = b => (Number(b.pages) || 300) * 0.006 + 0.3;
 const cmTxt = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+//++ Claude 01.12.2026 Добавлено (дизайн 2.0): маленькая стопка в сцене — стикер. Цвета из CSS-переменных (--sl контур, --sw обводка,
+// --ssh тень, --pg торец страниц, --k0…--k5 книги), поэтому в тёмной теме стикер приглушается вместе со всей страницей.
+// ts — толщины книг (см) снизу вверх, W×H — размер в px вместе с обводкой. Книга толще 5 px — с контуром и торцом, тоньше — цветная полоска.
+function stickerStack(ts, W, H) {
+  const B = 3, SH = 2, inner = H - 2 * B - SH, total = ts.reduce((a, b) => a + b, 0) || 1;
+  let y = B + inner, out = '';
+  ts.forEach((t, i) => {
+    const h = Math.max(.6, t / total * inner), thin = h < 5, iw = W - 2 * B;
+    const w = iw * (thin ? .9 + ((i * 37) % 9) / 100 : .84 + ((i * 37) % 17) / 100), x = B + ((i * 53) % 11) / 10 * (iw - w);
+    y -= h;
+    if (thin) {
+      const lw = Math.max(.5, Math.min(1.2, h * .3));
+      out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(2)}" width="${w.toFixed(1)}" height="${h.toFixed(2)}" style="fill:var(--k${i % 6})"/>`
+        + `<path d="M${x.toFixed(1)} ${(y + h).toFixed(2)}V${y.toFixed(2)}H${(x + w).toFixed(1)}V${(y + h).toFixed(2)}${i ? '' : 'Z'}" fill="none" style="stroke:var(--sl)" stroke-width="${(i ? lw : 1.2).toFixed(2)}"/>`;
+    } else {
+      const lw = Math.min(1.6, h / 5), pg = Math.min(w * .12, 14), r = Math.min(2.5, h / 3);
+      out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" style="fill:var(--k${i % 6});stroke:var(--sl)" stroke-width="${lw.toFixed(2)}"/>`;
+      if (h >= 9) out += `<rect x="${(x + w - pg - lw).toFixed(1)}" y="${(y + h * .22).toFixed(1)}" width="${pg.toFixed(1)}" height="${(h * .56).toFixed(1)}" rx="1" style="fill:var(--pg);stroke:var(--sl)" stroke-width="${(lw * .8).toFixed(2)}"/>`;
+    }
+  });
+  return `<svg width="${W.toFixed(1)}" height="${H.toFixed(1)}" style="overflow:visible" aria-hidden="true"><defs><filter id="stkf" x="-10%" y="-10%" width="120%" height="120%">
+<feMorphology in="SourceAlpha" operator="dilate" radius="${B}" result="d"/><feFlood style="flood-color:var(--sw)"/><feComposite in2="d" operator="in" result="wh"/>
+<feOffset in="d" dy="${SH}" result="o"/><feFlood style="flood-color:var(--ssh)"/><feComposite in2="o" operator="in" result="sh"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="wh"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#stkf)">${out}</g></svg>`;
+}
+//-- Claude 01.12.2026
 function pileExtras(done) {
   // --- высота ---
   const cm = done.reduce((s, b) => s + bookCm(b), 0);
   const prev = [...OBJ].reverse().find(o => o.h <= cm), next = OBJ.find(o => o.h > cm);
   const maxH = Math.max(cm, prev ? prev.h : 0, next ? next.h : 0), shown = [prev, next].filter(Boolean);
-  const scale = Math.min(180 / maxH, (300 - (shown.length + 1) * 20) / (18 + shown.reduce((s, o) => s + o.h * o.ar, 0)));
-  let y = cm, rects = '';
-  done.slice().reverse().forEach((b, i) => { const t = bookCm(b), hs = [...String(b.title)].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) | 0, i) >>> 0;
-    y -= t; rects += `<rect class="${['g', 'l', 's', 'd'][i % 4]}" x="${(2 + (hs % 30) / 10 - 1.5).toFixed(2)}" y="${y.toFixed(2)}" width="${11 + (hs >> 4) % 4}" height="${(t - Math.min(0.25, t * 0.1)).toFixed(2)}" rx=".3"/>`; });
-  const stack = `<svg width="${(18 * scale).toFixed(1)}" height="${(cm * scale).toFixed(1)}" viewBox="0 0 18 ${cm.toFixed(2)}" aria-hidden="true">${rects}</svg>`;
+  //++ Claude 01.12.2026 Изменено (дизайн 2.0): стопка — стикер (stickerStack); ширина не меньше 40 % высоты, иначе высокая стопка — тонкий столбик
+  //const scale = Math.min(180 / maxH, (300 - (shown.length + 1) * 20) / (18 + shown.reduce((s, o) => s + o.h * o.ar, 0)));
+  //let y = cm, rects = '';
+  //done.slice().reverse().forEach((b, i) => { const t = bookCm(b), hs = [...String(b.title)].reduce((x, ch) => (x * 31 + ch.charCodeAt(0)) | 0, i) >>> 0;
+  //  y -= t; rects += `<rect class="${['g', 'l', 's', 'd'][i % 4]}" x="${(2 + (hs % 30) / 10 - 1.5).toFixed(2)}" y="${y.toFixed(2)}" width="${11 + (hs >> 4) % 4}" height="${(t - Math.min(0.25, t * 0.1)).toFixed(2)}" rx=".3"/>`; });
+  //const stack = `<svg width="${(18 * scale).toFixed(1)}" height="${(cm * scale).toFixed(1)}" viewBox="0 0 18 ${cm.toFixed(2)}" aria-hidden="true">${rects}</svg>`;
+  // ширина стопки: не меньше 22 см и 60 % высоты (было 18 и 40 % — на ~40 см стопка всё равно выглядела столбиком)
+  const SW = Math.max(22, cm * .6), scale = Math.min(180 / maxH, (300 - (shown.length + 1) * 20) / (SW + shown.reduce((s, o) => s + o.h * o.ar, 0)));
+  const stack = stickerStack(done.slice().reverse().map(bookCm), SW * scale, cm * scale);
+  //-- Claude 01.12.2026
   const pic = o => `<img src="${o.src}" alt="${o.n}" width="${Math.max(4, o.h * o.ar * scale).toFixed(0)}" height="${Math.max(6, o.h * scale).toFixed(0)}">`;
   const items = [['стопка', stack, cmTxt(cm) + ' см', true]];
   if (prev) items.unshift([prev.n, pic(prev), prev.h + ' см']);
